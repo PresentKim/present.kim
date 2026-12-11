@@ -57,55 +57,54 @@ export async function generateMetadata({
 export default async function PostPage({params}: PostPageProps) {
   const slug = (await params).slug.join('/')
 
+  let post: Awaited<ReturnType<typeof getPostDetail>>
   try {
-    const post = await getPostDetail(slug)
-
-    return (
-      <article className="prose flex w-full flex-col items-center justify-center py-8">
-        <header className="relative mx-auto mb-8 w-full max-w-3xl overflow-hidden rounded-sm">
-          <div
-            aria-label="Post Header Background"
-            className="absolute inset-0 -z-10 h-full w-full">
-            <Image
-              src={post.frontmatter.thumbnail}
-              alt={post.frontmatter.title}
-              fill
-              sizes="20vw"
-              className="absolute inset-0 -z-10 h-full w-full object-cover"
-              priority
-            />
-          </div>
-          <div
-            aria-label="Post Header Foreground"
-            className="h-full w-full bg-black/50 px-4 py-8 backdrop-blur-xs @max-md:px-2">
-            <h1 className="text-shadow-xl mb-4 text-center text-3xl font-bold text-white text-shadow-gray-900/30">
-              {post.frontmatter.title}
-            </h1>
-            <div className="text-muted flex items-center justify-center gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-                <span className="text-muted">
-                  {post.frontmatter.dateString}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Eye className="h-4 w-4" />
-                <PostViewCount slug={slug} />
-                views
-              </div>
-            </div>
-          </div>
-        </header>
-        <div className="mx-auto mb-8 w-full max-w-3xl px-4 @max-md:px-2">
-          <MDXContent {...post} />
-        </div>
-        <div className="mx-auto mb-8 w-full max-w-3xl px-4 @max-md:px-2">
-          <Comment />
-        </div>
-      </article>
-    )
+    post = await getPostDetail(slug)
   } catch (error) {
-    console.error('Post rendering error:', error)
+    console.error('Post loading error:', error)
     notFound()
   }
+
+  return (
+    <article className="prose flex w-full flex-col items-center justify-center py-8">
+      <header className="relative mx-auto mb-8 w-full max-w-3xl overflow-hidden rounded-sm">
+        <div
+          aria-label="Post Header Background"
+          className="absolute inset-0 -z-10 h-full w-full">
+          <Image
+            src={post.frontmatter.thumbnail}
+            alt={post.frontmatter.title}
+            fill
+            sizes="20vw"
+            className="absolute inset-0 -z-10 h-full w-full object-cover"
+            priority
+          />
+        </div>
+        <div
+          aria-label="Post Header Foreground"
+          className="h-full w-full bg-black/50 px-4 py-8 backdrop-blur-xs @max-md:px-2">
+          <h1 className="text-shadow-xl mb-4 text-center text-3xl font-bold text-white text-shadow-gray-900/30">
+            {post.frontmatter.title}
+          </h1>
+          <div className="text-muted flex items-center justify-center gap-4 text-sm">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4" />
+              <span className="text-muted">{post.frontmatter.dateString}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Eye className="h-4 w-4" />
+              <PostViewCount slug={slug} />
+              views
+            </div>
+          </div>
+        </div>
+      </header>
+      <div className="mx-auto mb-8 w-full max-w-3xl px-4 @max-md:px-2">
+        <MDXContent {...post} />
+      </div>
+      <div className="mx-auto mb-8 w-full max-w-3xl px-4 @max-md:px-2">
+        <Comment />
+      </div>
+    </article>
+  )
 }
