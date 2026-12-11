@@ -1,18 +1,17 @@
 ---
 title: 'GitResource'
-summary: 'GitHub 레포지토리의 이미지 파일을 효율적으로 탐색할 수 있는 SPA'
+summary: 'GitHub 레포나 내 기기의 리소스 팩 속 이미지를 한 화면에서 둘러보는 웹 앱'
 startDate: 2025-02-14
 endDate: null
-techStack: ['React', 'TypeScript', 'GithubAPI', 'Vercel']
+techStack: ['React', 'TypeScript', 'Vite', 'GithubAPI', 'Vercel']
 thumbnail: '/assets/projects/git-resource/thumbnail.png'
 ---
 
 ## 프로젝트 소개
 
-**Git Resource**는 사용자가 GitHub 저장소 내 이미지 파일을 쉽게 미리보고 탐색할 수 있도록 돕는 도구입니다.  
-디자인 작업자나 오픈소스 제작자가 이미지 미리보기를 제공해야 할 때 매우 유용합니다.
-
-앱은 Vercel에 배포되어 있으며, 실시간으로 접근 및 테스트가 가능합니다.
+**Git Resource**는 GitHub 저장소에 들어 있는 이미지를 폴더를 하나씩 열지 않고 한 화면에서 둘러볼 수 있게 해 주는 웹 앱입니다.  
+마인크래프트 리소스 팩이나 모드처럼 텍스처가 수천 개 들어 있는 저장소를 볼 때 특히 편합니다.  
+`github.com/owner/repo` 주소에서 `github`를 `gitresource`로 바꾸면 바로 열립니다.
 
 - **서비스 링크**: <a href="https://gitresource.com" target="_blank" isExternal>https://gitresource.com</a>
 - **GitHub 저장소**: <a href="https://github.com/PresentKim/git-resource" target="_blank">https://github.com/PresentKim/git-resource</a>
@@ -24,6 +23,20 @@ thumbnail: '/assets/projects/git-resource/thumbnail.png'
 ![example01](/assets/projects/git-resource/example01.png)
 
 - [https://gitresource.com/Mojang/bedrock-samples/main?filter=textures/item](https://gitresource.com/Mojang/bedrock-samples/main?filter=textures/item)
+
+---
+
+## 주요 기능
+
+- **저장소 이미지 한눈에 보기**: 저장소 주소만 넣으면 기본 브랜치의 PNG, JPEG, GIF, WebP, SVG를 모두 찾아 가상 그리드에 보여 줍니다.
+- **내 기기의 파일**: 폴더나 `.zip`, `.jar` 파일(리소스 팩, 모드)을 업로드 없이 브라우저 안에서 엽니다.
+- **필터, 폴더 탐색, 정렬**: `sword -old`처럼 키워드를 넣고 빼서 경로를 거르고, 경로나 파일 이름, 크기로 정렬합니다.
+- **중복 이미지와 버전 비교**: 내용이 같은 이미지만 모아 보거나, 다른 브랜치·태그·커밋과 비교해 추가·수정·삭제된 이미지만 봅니다.
+- **전체 화면 뷰어**: 키보드와 휠로 이미지를 넘기고, 확대·이동, 투명 배경 격자와 픽셀 격자를 지원합니다.
+- **마인크래프트 텍스처 애니메이션**: `.mcmeta`가 있는 텍스처는 그리드와 뷰어에서 애니메이션으로 재생됩니다.
+- **내보내기**: 거른 이미지를 ZIP으로 한 번에 받거나, 한 장의 스프라이트 시트 PNG로 만듭니다.
+- **즐겨찾기와 공유**: 이미지를 즐겨찾기에 모으고, 필터와 정렬, 열린 이미지가 URL에 남아 링크로 같은 화면을 공유합니다.
+- **GitHub 로그인**: 로그인하면 요청 한도가 늘고, 고른 비공개 저장소도 열 수 있습니다.
 
 ---
 
@@ -41,6 +54,7 @@ thumbnail: '/assets/projects/git-resource/thumbnail.png'
 
 - 직접 가상 스크롤을 구현하여 필요한 DOM 요소만 렌더링함.
 - `IntersectionObserver`를 활용하여 이미지 요소가 뷰포트 안에 들어올 때만 로딩하도록 구성.
+- 이후 기기 성능에 맞춰 overscan을 조절하고, 화면 밖 행은 언마운트하며, 스크롤 속도에 맞춰 이미지를 불러오도록 다듬음.
 
 ---
 
@@ -48,12 +62,13 @@ thumbnail: '/assets/projects/git-resource/thumbnail.png'
 
 **문제**
 
-- GitHub API는 인증 없이 시간당 최대 50회의 요청만 허용되어, 빠르게 요청 제한에 도달함.
+- GitHub REST API는 인증 없이 시간당 60회의 요청만 허용되어, 빠르게 요청 제한에 도달함.
 
 **해결 방법**
 
-- 가능한 경우 `IndexedDB`를 활용하여 캐시하고, 불가능한 경우 `localStorage`를 사용함.
-- 사용자에게 **개인 액세스 토큰** 입력 기능을 제공하여 요청 제한을 완화함.
+- 가능한 경우 `IndexedDB`를 활용하여 캐시하고, 불가능한 경우 `localStorage`를 사용함. 한 시간이 지난 캐시는 ETag로 바뀌었는지만 확인함.
+- 요청이 거부되거나 파일 트리가 잘리면 저장소 ZIP 아카이브로 목록을 만드는 폴백을 둠.
+- 사용자에게 **개인 액세스 토큰** 입력과 **GitHub 로그인**을 제공하여 한도를 시간당 5,000회로 늘림.
 
 ---
 
@@ -65,12 +80,12 @@ thumbnail: '/assets/projects/git-resource/thumbnail.png'
 
 **해결 방법**
 
-- **Service Worker**를 활용하여 데이터 처리 로직을 백그라운드에서 실행함.
+- **Web Worker**를 활용하여 데이터 처리 로직을 백그라운드에서 실행함.
 - 결과를 메인 스레드로 전달하고, React에서는 `hook`을 통해 받아서 처리함.
 
 ---
 
 ## 결론
 
-Git Resource 프로젝트는 실제 사용성과 성능을 동시에 고려한 기술적 도전 과제를 포함하고 있습니다.  
-React와 TypeScript로 성능 최적화, 브라우저 스토리지, API 요청 제한 등의 문제를 해결하며 사용자 경험을 개선했습니다.
+처음에는 리소스 팩 이미지를 편하게 보려고 만든 작은 뷰어였지만, 2025년 2월부터 세 번에 나눠 다시 손보면서 내 기기의 파일, 버전 비교, 비공개 저장소까지 다루게 됐습니다.  
+대량 렌더링과 API 요청 제한은 처음부터 지금까지 계속 고쳐 온 문제이고, 앞으로도 취미로 꾸준히 다듬어 갈 생각입니다.
