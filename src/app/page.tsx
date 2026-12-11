@@ -3,7 +3,7 @@ import {PostList} from '@/components/PostList'
 import {getPostList} from '@/lib/content/posts'
 
 export const metadata: Metadata = {
-  description: '프로그래밍을 좋아하는 개발자 김현재의 포트폴리오',
+  description: '개발이 취미인 김현재의 개발 기록과 프로젝트 회고',
 }
 
 export default async function Home() {
