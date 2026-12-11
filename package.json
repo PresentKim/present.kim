@@ -51,5 +51,8 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6"
+  },
+  "overrides": {
+    "katex": "^0.19.1"
   }
 }
